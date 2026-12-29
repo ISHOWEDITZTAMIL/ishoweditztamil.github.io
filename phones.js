@@ -893,7 +893,12 @@ window.BRAND_GROUPS = {
     ["Infinix Hot 10s", [4, 6], [64], 90, "budget", 6.82],
     ["Infinix Smart 9 HD", [3, 4], [64], 90, "budget", 6.7],
     ["Infinix Smart 8 HD / 9", [3, 4], [64, 128], 90, "budget", 6.6],
-    ["Infinix Smart 7", [4], [64], 60, "budget", 6.6]
+    ["Infinix Smart 7", [4], [64], 60, "budget", 6.6],
+    ["Infinix Note 11s", [6, 8], [64, 128], 120, "budget", 6.95],
+    ["Infinix Note 11", [4, 6], [64, 128], 60, "budget", 6.7],
+    ["Infinix Note 10 Pro", [6, 8], [128, 256], 90, "budget", 6.95],
+    ["Infinix Hot 10", [4, 6], [64, 128], 60, "budget", 6.78],
+    ["Infinix Hot 9", [4], [64], 60, "budget", 6.6]
   ],
   "Tecno": [
     ["Tecno Pova 7 Pro 5G", [8, 12], [128, 256], 144, "mid", 6.78],
@@ -922,7 +927,12 @@ window.BRAND_GROUPS = {
     ["Tecno Spark Go 2024", [3, 4], [64, 128], 90, "budget", 6.6],
     ["Tecno Phantom X2 Pro", [12], [256], 120, "flagship", 6.8],
     ["Tecno Pop 9 5G", [4], [64, 128], 120, "budget", 6.6],
-    ["Tecno Pop 8", [4], [64], 90, "budget", 6.6]
+    ["Tecno Pop 8", [4], [64], 90, "budget", 6.6],
+    ["Tecno Pova 2", [4, 6], [64, 128], 60, "budget", 6.9],
+    ["Tecno Camon 17 Pro", [8], [128, 256], 90, "budget", 6.8],
+    ["Tecno Spark 9", [4, 6], [64, 128], 90, "budget", 6.6],
+    ["Tecno Spark 8 Pro", [4, 6], [64, 128], 60, "budget", 6.8],
+    ["Tecno Spark 7", [2, 3, 4], [32, 64], 60, "budget", 6.52]
   ],
   "Nubia / RedMagic": [
     ["RedMagic 10 Pro+", [16, 24], [512, 1024], 144, "gaming", 6.85],
@@ -936,7 +946,10 @@ window.BRAND_GROUPS = {
     ["Nubia Neo 3 5G", [8, 12], [256], 120, "mid", 6.8],
     ["Nubia Neo 2 5G", [8], [256], 120, "mid", 6.72],
     ["Nubia Z70 Ultra", [12, 16, 24], [256, 512, 1024], 144, "flagship", 6.85],
-    ["Nubia Z60 Ultra", [12, 16], [256, 512, 1024], 120, "flagship", 6.8]
+    ["Nubia Z60 Ultra", [12, 16], [256, 512, 1024], 120, "flagship", 6.8],
+    ["RedMagic 6 Pro", [12, 16], [256], 165, "gaming", 6.8],
+    ["RedMagic 6", [8, 12], [128, 256], 165, "gaming", 6.8],
+    ["RedMagic 5G", [8, 12], [128, 256], 144, "gaming", 6.65]
   ],
   "Honor": [
     ["Honor Magic 7 Pro", [12, 16], [512, 1024], 120, "flagship", 6.8],
@@ -957,7 +970,10 @@ window.BRAND_GROUPS = {
     ["Honor 9 Lite", [3, 4], [32, 64], 60, "budget", 5.65],
     ["Honor 8X", [4, 6], [64, 128], 60, "budget", 6.5],
     ["Honor 7X", [4], [32, 64], 60, "budget", 5.93],
-    ["Honor 7A", [3], [32], 60, "budget", 5.7]
+    ["Honor 7A", [3], [32], 60, "budget", 5.7],
+    ["Honor Magic 7", [12, 16], [256, 512], 120, "flagship", 6.78],
+    ["Honor 90 GT", [12, 16], [256, 512], 120, "gaming", 6.7],
+    ["Honor 8", [4], [32, 64], 60, "budget", 5.2]
   ],
   "Huawei": [
     ["Huawei Pura 70 Ultra", [16], [512, 1024], 120, "flagship", 6.8],
@@ -973,7 +989,10 @@ window.BRAND_GROUPS = {
     ["Huawei Nova 3", [6], [128], 60, "budget", 6.3],
     ["Huawei Y9 Prime 2019", [4], [128], 60, "budget", 6.59],
     ["Huawei Y9 2019", [4], [64], 60, "budget", 6.5],
-    ["Huawei Y7 Pro 2019", [3], [32], 60, "budget", 6.26]
+    ["Huawei Y7 Pro 2019", [3], [32], 60, "budget", 6.26],
+    ["Huawei P40 Pro", [8], [128, 256, 512], 90, "upper", 6.58],
+    ["Huawei Mate 40 Pro", [8], [256, 512], 90, "upper", 6.76],
+    ["Huawei Mate 20 Pro", [6, 8], [128, 256], 60, "mid", 6.39]
   ],
   "Sony": [
     ["Xperia 1 VI", [12], [256, 512], 120, "flagship", 6.5],
@@ -997,7 +1016,9 @@ window.BRAND_GROUPS = {
     ["Lava Storm 5G", [8], [128], 120, "budget", 6.78],
     ["Lava Yuva 4", [4], [64, 128], 90, "budget", 6.56],
     ["Lava Yuva 3 Pro", [8], [128], 90, "budget", 6.5],
-    ["Lava O2", [8], [128], 90, "budget", 6.5]
+    ["Lava O2", [8], [128], 90, "budget", 6.5],
+    ["Lava Agni 5G", [8], [128], 90, "budget", 6.78],
+    ["Lava Storm 4G", [8], [128], 90, "budget", 6.78]
   ],
   "Nokia / HMD": [
     ["HMD Skyline", [8, 12], [128, 256], 144, "mid", 6.55],
