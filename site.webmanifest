@@ -1,0 +1,56 @@
+{
+  "id": "./",
+  "name": "ishoweditz sensi — FF Sensitivity App",
+  "short_name": "ishoweditz sensi",
+  "description": "Free Fire & Free Fire MAX sensitivity app for 987+ mobiles with RAM, storage, and Short/Mid/Long range combos.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#070304",
+  "theme_color": "#070304",
+  "categories": ["games", "utilities", "entertainment"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Short Range Combo",
+      "short_name": "Short Range",
+      "description": "Shotgun & SMG close combat sensi",
+      "url": "./?range=short#generator",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Mid Range Combo",
+      "short_name": "Mid Range",
+      "description": "AR & Flex versatile sensi",
+      "url": "./?range=mid#generator",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Long Range Combo",
+      "short_name": "Long Range",
+      "description": "Sniper & DMR precision sensi",
+      "url": "./?range=long#generator",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
