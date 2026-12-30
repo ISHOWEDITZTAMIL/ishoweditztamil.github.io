@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&family=Russo+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20">
+  <link rel="stylesheet" href="./styles.css?v=21">
 </head>
 <body>
   <!-- Full-Screen Intro Video Splash (Intro 1 — Crosshair Lock-On) -->
@@ -68,7 +68,6 @@
       <nav class="nav-links" aria-label="Primary">
         <a href="#generator">Generator</a>
         <a href="#combos">Master / Pro</a>
-        <a href="#phones">All Mobiles</a>
         <a href="#ram-table">RAM Guide</a>
         <a href="#saved">Saved <span id="navSavedCount" class="nav-count">0</span></a>
       </nav>
@@ -540,26 +539,6 @@
       <div id="comboMatrix" class="matrix-grid matrix-two"></div>
     </section>
 
-    <!-- Popular Phones Quick Picker + Brand Filter -->
-    <section id="phones" class="container section-block">
-      <div class="section-head">
-        <div>
-          <span class="section-kicker">Universal Directory</span>
-          <h2>Popular Mobiles &amp; Browse All Brands</h2>
-          <p class="muted">Click any phone to immediately load its RAM, storage, and its Master &amp; Pro sensitivity.</p>
-        </div>
-      </div>
-
-      <div id="popularChips" class="popular-grid"></div>
-
-      <div class="directory-box">
-        <div class="directory-toolbar">
-          <div id="brandFilterPills" class="brand-pills"></div>
-        </div>
-        <div id="directoryGrid" class="directory-grid"></div>
-      </div>
-    </section>
-
     <!-- RAM & Storage Baseline Guide Table (shown after Step 4 Sensi reveal) -->
     <section id="ram-table" class="container section-block" hidden>
       <div class="section-head">
@@ -657,10 +636,6 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg>
       <span>VIP</span>
     </a>
-    <a href="#phones" class="app-tab" data-tab="phones">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/></svg>
-      <span>Mobiles</span>
-    </a>
     <a href="#ram-table" class="app-tab" data-tab="ram-table">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 10v4M12 10v4M16 10v4"/></svg>
       <span>RAM</span>
@@ -675,8 +650,8 @@
   <!-- Toast notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./phones.js?v=20"></script>
-  <script src="./engine.js?v=20"></script>
-  <script src="./app.js?v=20"></script>
+  <script src="./phones.js?v=21"></script>
+  <script src="./engine.js?v=21"></script>
+  <script src="./app.js?v=21"></script>
 </body>
 </html>
