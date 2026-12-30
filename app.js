@@ -48,32 +48,22 @@
     if (isTierUnlocked()) return true;
     showToast(IG_GATE.toastMsg);
     if (tierKey) state.activeRange = tierKey;
-    renderAll();
-    const overlay = document.getElementById("vipGateOverlay");
-    if (overlay) {
-      overlay.scrollIntoView({ behavior: "smooth", block: "center" });
-      overlay.classList.remove("pulse-lock");
-      void overlay.offsetWidth;
-      overlay.classList.add("pulse-lock");
-    }
+    goToStep("lock", true);
     return false;
   }
 
   function syncVipOverlay() {
     const overlay = document.getElementById("vipGateOverlay");
-    const wrap = document.querySelector(".vip-lock-wrap");
-    if (!overlay || !wrap) return;
-    const unlocked = isTierUnlocked();
-    wrap.classList.toggle("is-locked", !unlocked);
-    overlay.hidden = unlocked;
-    if (unlocked) return;
-
     const iconEl = document.getElementById("vipGateIcon");
     const titleEl = document.getElementById("vipGateTitle");
     const descEl = document.getElementById("vipGateDesc");
     const actionBtn = document.getElementById("vipGateActionBtn");
     const unlockBtn = document.getElementById("vipGateUnlockBtn");
     const statusEl = document.getElementById("vipGateStatus");
+    if (!iconEl || !titleEl || !descEl || !actionBtn || !unlockBtn || !statusEl) return;
+
+    const unlocked = isTierUnlocked();
+    if (overlay) overlay.hidden = unlocked;
 
     iconEl.textContent = IG_GATE.icon;
     titleEl.textContent = IG_GATE.title;
@@ -87,7 +77,7 @@
       unlockBtn.disabled = false;
       unlockBtn.textContent = IG_GATE.unlockLabel;
       unlockBtn.classList.add("is-ready");
-      statusEl.textContent = "Ready! Tap Unlock to reveal Master & Pro Sensi.";
+      statusEl.textContent = "Ready! Tap Unlock to reveal both Master & Pro Sensi.";
     } else if (gateCountdownState.timer) {
       unlockBtn.disabled = true;
       unlockBtn.classList.remove("is-ready");
@@ -96,9 +86,122 @@
     } else {
       unlockBtn.disabled = true;
       unlockBtn.classList.remove("is-ready");
-      unlockBtn.textContent = "2. Unlock All Sensi";
+      unlockBtn.textContent = "2. Unlock Both Sensi";
       statusEl.textContent = "Tap step 1 above to start unlock";
     }
+  }
+
+  const STEP_ORDER = ["select", "generating", "lock", "results"];
+  let genAnimTimer = null;
+
+  function goToStep(stepName, doScroll = true) {
+    if (!STEP_ORDER.includes(stepName)) stepName = "select";
+    state.step = stepName;
+
+    const panels = {
+      select: document.getElementById("stepSelect"),
+      generating: document.getElementById("stepGenerating"),
+      lock: document.getElementById("stepLock"),
+      results: document.getElementById("stepResults")
+    };
+    for (const [k, node] of Object.entries(panels)) {
+      if (node) node.hidden = k !== stepName;
+    }
+
+    // Update stepper pills & connecting lines
+    const activeIdx = STEP_ORDER.indexOf(stepName);
+    document.querySelectorAll("[data-step-ind]").forEach((node) => {
+      const idx = STEP_ORDER.indexOf(node.dataset.stepInd);
+      node.classList.toggle("is-active", idx === activeIdx);
+      node.classList.toggle("is-done", idx < activeIdx);
+    });
+    document.querySelectorAll("[data-step-line]").forEach((line) => {
+      const idx = Number(line.dataset.stepLine);
+      line.classList.toggle("is-done", activeIdx >= idx);
+    });
+
+    // Only expose Comparison Matrix, RAM Table, and Mobile Live Bar once Sensi is revealed (Step 4)
+    const showResults = stepName === "results";
+    const combosSec = document.getElementById("combos");
+    const ramSec = document.getElementById("ram-table");
+    const mlb = document.getElementById("mobileLiveBar");
+    if (combosSec) combosSec.hidden = !showResults;
+    if (ramSec) ramSec.hidden = !showResults;
+    if (mlb) mlb.hidden = !showResults;
+
+    // Update Step 3 preview device header
+    if (stepName === "lock") {
+      const phone = getActivePhone();
+      const lName = document.getElementById("lockDeviceName");
+      const lMeta = document.getElementById("lockDeviceMeta");
+      const gameLabel = state.game === "ffmax" ? "Free Fire MAX" : "Free Fire";
+      if (lName) lName.textContent = phone.fullName;
+      if (lMeta) lMeta.textContent = `${state.ram} GB RAM · ${window.formatStorage(state.storage)} · ${phone.hz} Hz · ${gameLabel}`;
+      syncVipOverlay();
+    }
+
+    if (doScroll) {
+      const genEl = document.getElementById("generator");
+      if (genEl) genEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function startGenerateFlow() {
+    clearInterval(genAnimTimer);
+    renderAll();
+
+    const phone = getActivePhone();
+    const gameLabel = state.game === "ffmax" ? "Free Fire MAX" : "Free Fire";
+    const gTitle = document.getElementById("genDeviceTitle");
+    const gMeta = document.getElementById("genDeviceMeta");
+    const gStatus = document.getElementById("genStatusText");
+    const gPct = document.getElementById("genPercent");
+    const gFill = document.getElementById("genProgressFill");
+    const checks = Array.from(document.querySelectorAll("#genChecklist li"));
+
+    if (gTitle) gTitle.textContent = `Tuning ${phone.model}`;
+    if (gMeta) gMeta.textContent = `${state.ram} GB RAM · ${window.formatStorage(state.storage)} · ${phone.hz} Hz · ${gameLabel}`;
+    if (gPct) gPct.textContent = "0%";
+    if (gFill) gFill.style.width = "0%";
+    if (gStatus) gStatus.textContent = `Reading ${phone.hz} Hz display & touch response...`;
+    checks.forEach((li) => li.classList.remove("is-done"));
+
+    goToStep("generating", true);
+
+    const statusSteps = [
+      { at: 20, check: 0, text: `Analyzing ${state.ram} GB RAM & ${window.formatStorage(state.storage)} storage...` },
+      { at: 50, check: 1, text: "Building 👑 Master Sensi (One-Tap Drag)..." },
+      { at: 78, check: 2, text: "Calibrating ⚡ Pro Sensi (Zero-Overshoot)..." },
+      { at: 100, check: 3, text: "Both sensi versions ready!" }
+    ];
+
+    let pct = 0;
+    const tickMs = 55;
+    genAnimTimer = setInterval(() => {
+      pct = Math.min(100, pct + 3);
+      if (gPct) gPct.textContent = `${pct}%`;
+      if (gFill) gFill.style.width = `${pct}%`;
+
+      for (const s of statusSteps) {
+        if (pct >= s.at) {
+          if (checks[s.check]) checks[s.check].classList.add("is-done");
+          if (gStatus) gStatus.textContent = s.text;
+        }
+      }
+
+      if (pct >= 100) {
+        clearInterval(genAnimTimer);
+        genAnimTimer = null;
+        setTimeout(() => {
+          if (isTierUnlocked()) {
+            goToStep("results", true);
+            showToast("Master Sensi & Pro Sensi ready!");
+          } else {
+            goToStep("lock", true);
+          }
+        }, 380);
+      }
+    }, tickMs);
   }
 
   const state = {
@@ -120,6 +223,7 @@
     playstyle: "headshot",
     fingers: 2,
     activeRange: "master", // 'master' | 'pro'
+    step: "select",        // 'select' | 'generating' | 'lock' | 'results'
     tuneOffset: 0,
     directoryBrand: "All"
   };
@@ -855,10 +959,20 @@
       const phoneBtn = e.target.closest("[data-select-phone]");
       if (phoneBtn) {
         selectPhone(phoneBtn.dataset.selectPhone, true);
-        document.getElementById("generator").scrollIntoView({ behavior: "smooth", block: "start" });
-        showToast(`Loaded ${getActivePhone().fullName}`);
+        goToStep("select", true);
+        showToast(`Selected ${getActivePhone().fullName} — tap Generate!`);
       }
     });
+
+    // Wizard navigation buttons
+    const genBtn = document.getElementById("generateSensiBtn");
+    if (genBtn) genBtn.addEventListener("click", startGenerateFlow);
+    const lockBackBtn = document.getElementById("lockBackBtn");
+    if (lockBackBtn) lockBackBtn.addEventListener("click", () => goToStep("select", true));
+    const changeMobileBtn = document.getElementById("changeMobileBtn");
+    if (changeMobileBtn) changeMobileBtn.addEventListener("click", () => goToStep("select", true));
+    const regenBtn = document.getElementById("regenSensiBtn");
+    if (regenBtn) regenBtn.addEventListener("click", startGenerateFlow);
 
     el.brandFilterPills.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-dir-brand]");
@@ -902,8 +1016,12 @@
         el.fingerSelect.value = String(state.fingers);
         document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.game === state.game));
         renderAll();
-        document.getElementById("generator").scrollIntoView({ behavior: "smooth" });
-        showToast(`Loaded saved profile: ${item.name}`);
+        if (isTierUnlocked()) {
+          goToStep("results", true);
+          showToast(`Loaded saved profile: ${item.name}`);
+        } else {
+          startGenerateFlow();
+        }
         return;
       }
       const delBtn = e.target.closest("[data-del-saved]");
@@ -975,37 +1093,27 @@
       });
     }
 
-    // Mobile live bar jump toggle (scrolls smoothly to sliders or back to picker)
+    // Mobile live bar button (always jumps back to Change Phone on Step 4)
     if (el.mlbJumpBtn) {
       el.mlbJumpBtn.addEventListener("click", () => {
-        const outputEl = document.querySelector(".output-panel");
-        const configEl = document.querySelector(".config-panel");
-        if (!outputEl || !configEl) return;
-        const rect = outputEl.getBoundingClientRect();
-        const atOutput = rect.top < window.innerHeight * 0.45 && rect.bottom > 180;
-        if (atOutput) {
-          configEl.scrollIntoView({ behavior: "smooth", block: "start" });
-          el.mlbJumpBtn.textContent = "View Sensi ↓";
-        } else {
-          outputEl.scrollIntoView({ behavior: "smooth", block: "start" });
-          el.mlbJumpBtn.textContent = "Edit Phone ↑";
-        }
+        goToStep("select", true);
       });
-
-      const outputEl = document.querySelector(".output-panel");
-      if ("IntersectionObserver" in window && outputEl) {
-        const liveObs = new IntersectionObserver(
-          (entries) => {
-            const visible = entries[0] && entries[0].isIntersecting;
-            el.mlbJumpBtn.textContent = visible ? "Edit Phone ↑" : "View Sensi ↓";
-          },
-          { threshold: 0.25 }
-        );
-        liveObs.observe(outputEl);
-      }
     }
 
-    // Mobile bottom tab bar active state
+    // Mobile bottom tab bar active state & pre-unlock guard
+    const guardHiddenSection = (e) => {
+      const link = e.target.closest('a[href="#combos"], a[href="#ram-table"]');
+      if (!link) return;
+      const targetId = link.getAttribute("href").slice(1);
+      const sec = document.getElementById(targetId);
+      if (sec && sec.hidden) {
+        e.preventDefault();
+        goToStep(state.step === "lock" ? "lock" : "select", true);
+        showToast(state.step === "lock" ? "Follow on Instagram to unlock both sensi!" : "Pick your phone and tap Generate first!");
+      }
+    };
+    document.addEventListener("click", guardHiddenSection);
+
     const tabs = document.querySelectorAll(".app-tab");
     if (tabs.length) {
       tabs.forEach((tab) => {
@@ -1056,6 +1164,7 @@
       if (!gateCountdownState.ready) return;
       setTierUnlocked(true);
       renderAll();
+      goToStep("results", true);
       showToast("Unlocked! Master Sensi & Pro Sensi ready.");
     });
   }
@@ -1155,6 +1264,7 @@
     renderDirectory();
     renderSaved();
     renderAll();
+    goToStep("select", false);
     initPwaAndAppNav();
   }
 
