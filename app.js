@@ -1,6 +1,136 @@
 // ishoweditz sensi Interactive App Controller
 (function () {
   const STORAGE_KEY = "ishoweditz_sensi_profiles_v1";
+  const MASTER_UNLOCK_KEY = "ishoweditz_master_unlocked_v1";
+  const PRO_UNLOCK_KEY = "ishoweditz_pro_unlocked_v1";
+
+  const VIP_GATES = {
+    master: {
+      key: MASTER_UNLOCK_KEY,
+      icon: "👑",
+      title: "Unlock Master Sensi",
+      desc: "Subscribe to <strong>@ishoweditztamil</strong> on YouTube to unlock our tournament-grade Master Sensi preset!",
+      actionLabel: "1. Subscribe on YouTube",
+      actionUrl: "https://www.youtube.com/@ishoweditztamil?sub_confirmation=1",
+      actionClass: "btn btn-yt-link",
+      unlockLabel: "✓ Unlock Master Sensi",
+      waitSeconds: 6,
+      shortTag: "🔒 SUB",
+      toastMsg: "Subscribe on YouTube to unlock Master Sensi!"
+    },
+    pro: {
+      key: PRO_UNLOCK_KEY,
+      icon: "⚡",
+      title: "Unlock Pro Sensi",
+      desc: "Follow <strong>@ishoweditztamil</strong> on Instagram to unlock our zero-overshoot esports Pro Sensi preset!",
+      actionLabel: "1. Follow on Instagram",
+      actionUrl: "https://www.instagram.com/ishoweditztamil/",
+      actionClass: "btn btn-ig",
+      unlockLabel: "✓ Unlock Pro Sensi",
+      waitSeconds: 6,
+      shortTag: "🔒 FOLLOW",
+      toastMsg: "Follow on Instagram to unlock Pro Sensi!"
+    }
+  };
+
+  const gateCountdownState = {
+    master: { ready: false, timer: null, left: 0 },
+    pro: { ready: false, timer: null, left: 0 }
+  };
+
+  function isTierUnlocked(tierKey) {
+    const gate = VIP_GATES[tierKey];
+    if (!gate) return true;
+    try {
+      return localStorage.getItem(gate.key) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function setTierUnlocked(tierKey, val) {
+    const gate = VIP_GATES[tierKey];
+    if (!gate) return;
+    try {
+      if (val) localStorage.setItem(gate.key, "1");
+      else localStorage.removeItem(gate.key);
+    } catch { /* ignore */ }
+  }
+
+  function updateVipLockBadges() {
+    const mTag = document.getElementById("masterLockTag");
+    const pTag = document.getElementById("proLockTag");
+    if (mTag) {
+      const ok = isTierUnlocked("master");
+      mTag.textContent = ok ? "✓ UNLOCKED" : "🔒 SUB";
+      mTag.classList.toggle("is-unlocked", ok);
+    }
+    if (pTag) {
+      const ok = isTierUnlocked("pro");
+      pTag.textContent = ok ? "✓ UNLOCKED" : "🔒 FOLLOW";
+      pTag.classList.toggle("is-unlocked", ok);
+    }
+  }
+
+  function requireTierUnlock(tierKey) {
+    if (isTierUnlocked(tierKey)) return true;
+    const gate = VIP_GATES[tierKey];
+    showToast(gate ? gate.toastMsg : "Unlock this preset first!");
+    state.activeRange = tierKey;
+    renderAll();
+    const overlay = document.getElementById("vipGateOverlay");
+    if (overlay) {
+      overlay.scrollIntoView({ behavior: "smooth", block: "center" });
+      overlay.classList.remove("pulse-lock");
+      void overlay.offsetWidth;
+      overlay.classList.add("pulse-lock");
+    }
+    return false;
+  }
+
+  function syncVipOverlay(tierKey) {
+    const overlay = document.getElementById("vipGateOverlay");
+    const wrap = document.querySelector(".vip-lock-wrap");
+    if (!overlay || !wrap) return;
+    const unlocked = isTierUnlocked(tierKey);
+    wrap.classList.toggle("is-locked", !unlocked);
+    overlay.hidden = unlocked;
+    if (unlocked) return;
+
+    const gate = VIP_GATES[tierKey];
+    const gs = gateCountdownState[tierKey];
+    const iconEl = document.getElementById("vipGateIcon");
+    const titleEl = document.getElementById("vipGateTitle");
+    const descEl = document.getElementById("vipGateDesc");
+    const actionBtn = document.getElementById("vipGateActionBtn");
+    const unlockBtn = document.getElementById("vipGateUnlockBtn");
+    const statusEl = document.getElementById("vipGateStatus");
+
+    iconEl.textContent = gate.icon;
+    titleEl.textContent = gate.title;
+    descEl.innerHTML = gate.desc;
+    actionBtn.href = gate.actionUrl;
+    actionBtn.className = gate.actionClass;
+    actionBtn.textContent = gate.actionLabel;
+    actionBtn.classList.toggle("is-clicked", Boolean(gs.timer || gs.ready));
+
+    if (gs.ready) {
+      unlockBtn.disabled = false;
+      unlockBtn.textContent = gate.unlockLabel;
+      unlockBtn.classList.add("is-ready");
+      statusEl.textContent = "Ready! Tap Unlock to reveal all settings.";
+    } else if (gs.timer) {
+      unlockBtn.disabled = true;
+      unlockBtn.classList.remove("is-ready");
+      unlockBtn.textContent = `Checking... ${gs.left}s`;
+      statusEl.textContent = `Verifying ${tierKey === "master" ? "subscription" : "follow"}... ${gs.left}s`;
+    } else {
+      unlockBtn.disabled = true;
+      unlockBtn.classList.remove("is-ready");
+      unlockBtn.textContent = "2. Unlock Sensi";
+      statusEl.textContent = "Tap step 1 above to start unlock";
+    }
+  }
 
   const state = {
     mode: "catalog", // 'catalog' | 'custom'
@@ -20,7 +150,7 @@
     storage: 256,
     playstyle: "headshot",
     fingers: 2,
-    activeRange: "short", // 'short' | 'mid' | 'long'
+    activeRange: "master", // 'master' | 'pro'
     tuneOffset: 0,
     directoryBrand: "All"
   };
@@ -237,32 +367,34 @@
   }
 
   function renderMatrix(phone, all) {
-    const keys = ["short", "mid", "long"];
+    const keys = ["master", "pro"];
     el.comboMatrix.innerHTML = keys.map((key) => {
       const c = all[key];
+      const unlocked = isTierUnlocked(key);
+      const lockLabel = key === "master" ? "🔒 Subscribe on YT to Unlock" : "🔒 Follow on Insta to Unlock";
       return `
-        <div class="matrix-card is-${key}">
+        <div class="matrix-card is-${key} ${unlocked ? "" : "is-vip-locked"}" data-lock-msg="${escapeHtml(lockLabel)}">
           <div class="matrix-head">
             <div>
               <span class="combo-badge badge-${key}">${escapeHtml(c.tag)}</span>
-              <h3>${escapeHtml(c.label)} Combo</h3>
+              <h3>${key === "master" ? "👑 " : "⚡ "}${escapeHtml(c.label)}</h3>
             </div>
           </div>
           <div class="matrix-rows">
-            <div class="matrix-row"><span>General</span><strong>${c.values.general}</strong></div>
-            <div class="matrix-row"><span>Red Dot</span><strong>${c.values.redDot}</strong></div>
-            <div class="matrix-row"><span>2x Scope</span><strong>${c.values.scope2x}</strong></div>
-            <div class="matrix-row"><span>4x Scope</span><strong>${c.values.scope4x}</strong></div>
-            <div class="matrix-row"><span>Sniper Scope</span><strong>${c.values.sniper}</strong></div>
-            <div class="matrix-row"><span>Free Look</span><strong>${c.values.freeLook}</strong></div>
+            <div class="matrix-row"><span>General</span><strong>${unlocked ? c.values.general : "•••"}</strong></div>
+            <div class="matrix-row"><span>Red Dot</span><strong>${unlocked ? c.values.redDot : "•••"}</strong></div>
+            <div class="matrix-row"><span>2x Scope</span><strong>${unlocked ? c.values.scope2x : "•••"}</strong></div>
+            <div class="matrix-row"><span>4x Scope</span><strong>${unlocked ? c.values.scope4x : "•••"}</strong></div>
+            <div class="matrix-row"><span>Sniper Scope</span><strong>${unlocked ? c.values.sniper : "•••"}</strong></div>
+            <div class="matrix-row"><span>Free Look</span><strong>${unlocked ? c.values.freeLook : "•••"}</strong></div>
           </div>
           <div class="matrix-meta">
-            <span>Fire Btn: <strong>${c.fireButton}</strong></span>
-            <span>DPI: <strong>${escapeHtml(c.dpi.value)}</strong></span>
+            <span>Fire Btn: <strong>${unlocked ? c.fireButton : "••"}</strong></span>
+            <span>DPI: <strong>${unlocked ? escapeHtml(c.dpi.value) : "•••"}</strong></span>
             <span>${escapeHtml(c.weapons.slice(0, 3).join(", "))}</span>
           </div>
           <div class="matrix-actions">
-            <button type="button" class="btn btn-ghost btn-sm" data-focus-range="${key}">Load in Viewer</button>
+            <button type="button" class="btn ${unlocked ? "btn-ghost" : "btn-primary"} btn-sm" data-focus-range="${key}">${unlocked ? "Load in Viewer" : (key === "master" ? "Unlock (Sub YT)" : "Unlock (Follow IG)")}</button>
             <button type="button" class="btn btn-secondary btn-sm" data-copy-range="${key}">Copy</button>
           </div>
         </div>
@@ -284,8 +416,12 @@
       tuneOffset: state.tuneOffset
     });
 
-    const active = all[state.activeRange];
+    const active = all[state.activeRange] || all.master;
     const storageStr = window.formatStorage(state.storage);
+    const activeUnlocked = isTierUnlocked(active.key);
+
+    updateVipLockBadges();
+    syncVipOverlay(active.key);
 
     el.deviceSpecStrip.innerHTML = `
       <span class="spec-pill">${escapeHtml(tierLabel(phone.tier))}</span>
@@ -308,7 +444,7 @@
 
     el.comboBadge.className = `combo-badge badge-${active.key}`;
     el.comboBadge.textContent = active.tag;
-    el.comboTitle.textContent = `${active.label} Combo`;
+    el.comboTitle.textContent = active.label;
     el.comboSummary.textContent = active.summary;
     renderSliders(active);
 
@@ -324,10 +460,13 @@
     // Update mobile live preview bar
     if (el.mlbDevice && el.mlbNums) {
       el.mlbDevice.textContent = `${phone.model} · ${active.shortLabel}`;
-      el.mlbNums.textContent = `GEN ${active.values.general} · DOT ${active.values.redDot} · Btn ${active.fireButton}`;
+      el.mlbNums.textContent = activeUnlocked
+        ? `GEN ${active.values.general} · DOT ${active.values.redDot} · Btn ${active.fireButton}`
+        : (active.key === "master" ? "Locked · Sub on YT to unlock" : "Locked · Follow IG to unlock");
     }
 
     renderMatrix(phone, all);
+    renderRamTable();
   }
 
   function renderPopularPhones() {
@@ -361,6 +500,8 @@
   }
 
   function renderRamTable() {
+    const mOk = isTierUnlocked("master");
+    const pOk = isTierUnlocked("pro");
     const rows = [
       { ram: 2,  tier: "Ultra Budget", hz: 60,  pTier: "budget",   screen: 6.5 },
       { ram: 3,  tier: "Entry",        hz: 60,  pTier: "budget",   screen: 6.5 },
@@ -380,9 +521,8 @@
         <tr>
           <td class="mono">${r.ram} GB</td>
           <td>${r.tier} (${r.hz} Hz)</td>
-          <td class="mono txt-short">${all.short.values.general} / ${all.short.values.redDot}</td>
-          <td class="mono txt-mid">${all.mid.values.general} / ${all.mid.values.redDot} / ${all.mid.values.scope2x}</td>
-          <td class="mono txt-long">${all.long.values.general} / ${all.long.values.scope4x} / ${all.long.values.sniper}</td>
+          <td class="mono txt-master">${mOk ? `${all.master.values.general} / ${all.master.values.redDot}` : "🔒 Sub YT"}</td>
+          <td class="mono txt-pro">${pOk ? `${all.pro.values.general} / ${all.pro.values.redDot}` : "🔒 Follow IG"}</td>
           <td>${all.meta.graphics.graphics} · ${all.meta.graphics.fps}</td>
         </tr>
       `;
@@ -539,7 +679,7 @@
     const s = Number(params.get("storage"));
     if (window.ALL_STORAGE_OPTIONS.includes(s)) state.storage = s;
     if (["ff", "ffmax"].includes(params.get("game"))) state.game = params.get("game");
-    if (["short", "mid", "long"].includes(params.get("range"))) state.activeRange = params.get("range");
+    if (["master", "pro"].includes(params.get("range"))) state.activeRange = params.get("range");
     if (window.SensiEngine.PLAYSTYLE_MODS[params.get("style")]) state.playstyle = params.get("style");
     if ([2, 3, 4].includes(Number(params.get("fingers")))) state.fingers = Number(params.get("fingers"));
   }
@@ -679,28 +819,33 @@
       renderAll();
     });
 
-    // Copy buttons
-    el.copyActiveBtn.addEventListener("click", () => {
+    // Copy buttons (respects Master/Pro lock gates)
+    const copyActiveHandler = () => {
+      if (!requireTierUnlock(state.activeRange)) return;
       const phone = getActivePhone();
       const all = window.SensiEngine.calculateAllCombos({
         phone, ram: state.ram, storage: state.storage, game: state.game,
         playstyle: state.playstyle, fingers: state.fingers, tuneOffset: state.tuneOffset
       });
       const txt = window.SensiEngine.formatComboText(phone.fullName, state.ram, state.storage, all.meta, all[state.activeRange]);
-      copyText(txt, `Copied ${all[state.activeRange].label} combo!`);
-    });
-
-    const copyAllHandler = () => {
+      copyText(txt, `Copied ${all[state.activeRange].label}!`);
+    };
+    el.copyActiveBtn.addEventListener("click", copyActiveHandler);
+    el.copyAllBtn.addEventListener("click", copyActiveHandler);
+    el.copyMatrixBtn.addEventListener("click", () => {
+      const unlockedKeys = ["master", "pro"].filter(isTierUnlocked);
+      if (!unlockedKeys.length) {
+        requireTierUnlock("master");
+        return;
+      }
       const phone = getActivePhone();
       const all = window.SensiEngine.calculateAllCombos({
         phone, ram: state.ram, storage: state.storage, game: state.game,
         playstyle: state.playstyle, fingers: state.fingers, tuneOffset: state.tuneOffset
       });
-      const txt = window.SensiEngine.formatAllCombosText(phone.fullName, state.ram, state.storage, all);
-      copyText(txt, "Copied Short + Mid + Long combos!");
-    };
-    el.copyAllBtn.addEventListener("click", copyAllHandler);
-    el.copyMatrixBtn.addEventListener("click", copyAllHandler);
+      const txt = unlockedKeys.map((k) => window.SensiEngine.formatComboText(phone.fullName, state.ram, state.storage, all.meta, all[k])).join("\n\n");
+      copyText(txt, `Copied ${unlockedKeys.map((k) => all[k].label).join(" + ")}!`);
+    });
 
     // Matrix actions
     el.comboMatrix.addEventListener("click", (e) => {
@@ -714,6 +859,7 @@
       const copyBtn = e.target.closest("[data-copy-range]");
       if (copyBtn) {
         const key = copyBtn.dataset.copyRange;
+        if (!requireTierUnlock(key)) return;
         const phone = getActivePhone();
         const all = window.SensiEngine.calculateAllCombos({
           phone, ram: state.ram, storage: state.storage, game: state.game,
@@ -721,13 +867,16 @@
         });
         copyText(
           window.SensiEngine.formatComboText(phone.fullName, state.ram, state.storage, all.meta, all[key]),
-          `Copied ${all[key].label} combo!`
+          `Copied ${all[key].label}!`
         );
       }
     });
 
     // Save & Share
-    el.saveProfileBtn.addEventListener("click", saveCurrentProfile);
+    el.saveProfileBtn.addEventListener("click", () => {
+      if (!requireTierUnlock(state.activeRange)) return;
+      saveCurrentProfile();
+    });
     el.shareLinkBtn.addEventListener("click", () => {
       copyText(buildShareUrl(), "Shareable setup link copied!");
     });
@@ -913,6 +1062,43 @@
     }
   }
 
+  function initVipGates() {
+    const actionBtn = document.getElementById("vipGateActionBtn");
+    const unlockBtn = document.getElementById("vipGateUnlockBtn");
+    if (!actionBtn || !unlockBtn) return;
+
+    actionBtn.addEventListener("click", () => {
+      const tier = state.activeRange;
+      const gate = VIP_GATES[tier];
+      const gs = gateCountdownState[tier];
+      if (!gate || !gs || gs.ready || gs.timer || isTierUnlocked(tier)) return;
+
+      gs.left = gate.waitSeconds;
+      syncVipOverlay(tier);
+
+      gs.timer = setInterval(() => {
+        gs.left -= 1;
+        if (gs.left <= 0) {
+          clearInterval(gs.timer);
+          gs.timer = null;
+          gs.ready = true;
+        }
+        if (state.activeRange === tier) {
+          syncVipOverlay(tier);
+        }
+      }, 1000);
+    });
+
+    unlockBtn.addEventListener("click", () => {
+      const tier = state.activeRange;
+      const gs = gateCountdownState[tier];
+      if (!gs || !gs.ready) return;
+      setTierUnlocked(tier, true);
+      renderAll();
+      showToast(tier === "master" ? "👑 Master Sensi Unlocked!" : "⚡ Pro Sensi Unlocked!");
+    });
+  }
+
   function init() {
     el.statPhoneCount.textContent = `${window.ALL_PHONES.length}+`;
     el.statBrandCount.textContent = `${Object.keys(window.BRAND_GROUPS).length}`;
@@ -920,6 +1106,7 @@
     if (el.heroBrandCount) el.heroBrandCount.textContent = `${Object.keys(window.BRAND_GROUPS).length}`;
 
     loadFromUrlParams();
+    if (!["master", "pro"].includes(state.activeRange)) state.activeRange = "master";
     populateBrands();
     populateModels(state.brand);
     syncModeUI();
@@ -929,9 +1116,9 @@
     document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.game === state.game));
 
     bindEvents();
+    initVipGates();
     renderPopularPhones();
     renderDirectory();
-    renderRamTable();
     renderSaved();
     renderAll();
     initPwaAndAppNav();
