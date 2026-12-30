@@ -1,68 +1,53 @@
 // ishoweditz sensi Interactive App Controller
 (function () {
   const STORAGE_KEY = "ishoweditz_sensi_profiles_v1";
-  const MASTER_UNLOCK_KEY = "ishoweditz_master_unlocked_v1";
-  const PRO_UNLOCK_KEY = "ishoweditz_pro_unlocked_v1";
+  const SINGLE_UNLOCK_KEY = "ishoweditz_ig_unlocked_v1";
 
-  const VIP_GATES = {
-    pro: {
-      key: PRO_UNLOCK_KEY,
-      icon: "⚡",
-      title: "Unlock Pro Sensi",
-      desc: "Follow <strong>@ishoweditztamil</strong> on Instagram to unlock our zero-overshoot esports Pro Sensi preset!",
-      actionLabel: "1. Follow on Instagram",
-      actionUrl: "https://www.instagram.com/ishoweditztamil/",
-      actionClass: "btn btn-ig",
-      unlockLabel: "✓ Unlock Pro Sensi",
-      waitSeconds: 6,
-      shortTag: "🔒 FOLLOW",
-      toastMsg: "Follow on Instagram to unlock Pro Sensi!"
-    }
+  const IG_GATE = {
+    key: SINGLE_UNLOCK_KEY,
+    icon: "📸",
+    title: "Follow to Unlock All Sensi",
+    desc: "Follow <strong>@ishoweditztamil</strong> on Instagram once to unlock <strong>BOTH Master Sensi &amp; Pro Sensi</strong> instantly!",
+    actionLabel: "1. Follow on Instagram",
+    actionUrl: "https://www.instagram.com/ishoweditztamil/",
+    actionClass: "btn btn-ig",
+    unlockLabel: "✓ Unlock All Sensi",
+    waitSeconds: 6,
+    toastMsg: "Follow @ishoweditztamil on Instagram to unlock all sensi!"
   };
 
-  const gateCountdownState = {
-    master: { ready: false, timer: null, left: 0 },
-    pro: { ready: false, timer: null, left: 0 }
-  };
+  const gateCountdownState = { ready: false, timer: null, left: 0 };
 
-  function isTierUnlocked(tierKey) {
-    const gate = VIP_GATES[tierKey];
-    if (!gate) return true;
+  function isTierUnlocked() {
     try {
-      return localStorage.getItem(gate.key) === "1";
+      return localStorage.getItem(IG_GATE.key) === "1";
     } catch {
       return false;
     }
   }
 
-  function setTierUnlocked(tierKey, val) {
-    const gate = VIP_GATES[tierKey];
-    if (!gate) return;
+  function setTierUnlocked(val) {
     try {
-      if (val) localStorage.setItem(gate.key, "1");
-      else localStorage.removeItem(gate.key);
+      if (val) localStorage.setItem(IG_GATE.key, "1");
+      else localStorage.removeItem(IG_GATE.key);
     } catch { /* ignore */ }
   }
 
   function updateVipLockBadges() {
-    const mTag = document.getElementById("masterLockTag");
-    const pTag = document.getElementById("proLockTag");
-    if (mTag) {
-      mTag.textContent = "FREE";
-      mTag.classList.add("is-unlocked");
-    }
-    if (pTag) {
-      const ok = isTierUnlocked("pro");
-      pTag.textContent = ok ? "✓ UNLOCKED" : "🔒 FOLLOW";
-      pTag.classList.toggle("is-unlocked", ok);
+    const ok = isTierUnlocked();
+    for (const id of ["masterLockTag", "proLockTag"]) {
+      const tag = document.getElementById(id);
+      if (tag) {
+        tag.textContent = ok ? "✓ UNLOCKED" : "🔒 IG";
+        tag.classList.toggle("is-unlocked", ok);
+      }
     }
   }
 
   function requireTierUnlock(tierKey) {
-    if (isTierUnlocked(tierKey)) return true;
-    const gate = VIP_GATES[tierKey];
-    showToast(gate ? gate.toastMsg : "Unlock this preset first!");
-    state.activeRange = tierKey;
+    if (isTierUnlocked()) return true;
+    showToast(IG_GATE.toastMsg);
+    if (tierKey) state.activeRange = tierKey;
     renderAll();
     const overlay = document.getElementById("vipGateOverlay");
     if (overlay) {
@@ -74,17 +59,15 @@
     return false;
   }
 
-  function syncVipOverlay(tierKey) {
+  function syncVipOverlay() {
     const overlay = document.getElementById("vipGateOverlay");
     const wrap = document.querySelector(".vip-lock-wrap");
     if (!overlay || !wrap) return;
-    const unlocked = isTierUnlocked(tierKey);
+    const unlocked = isTierUnlocked();
     wrap.classList.toggle("is-locked", !unlocked);
     overlay.hidden = unlocked;
     if (unlocked) return;
 
-    const gate = VIP_GATES[tierKey];
-    const gs = gateCountdownState[tierKey];
     const iconEl = document.getElementById("vipGateIcon");
     const titleEl = document.getElementById("vipGateTitle");
     const descEl = document.getElementById("vipGateDesc");
@@ -92,28 +75,28 @@
     const unlockBtn = document.getElementById("vipGateUnlockBtn");
     const statusEl = document.getElementById("vipGateStatus");
 
-    iconEl.textContent = gate.icon;
-    titleEl.textContent = gate.title;
-    descEl.innerHTML = gate.desc;
-    actionBtn.href = gate.actionUrl;
-    actionBtn.className = gate.actionClass;
-    actionBtn.textContent = gate.actionLabel;
-    actionBtn.classList.toggle("is-clicked", Boolean(gs.timer || gs.ready));
+    iconEl.textContent = IG_GATE.icon;
+    titleEl.textContent = IG_GATE.title;
+    descEl.innerHTML = IG_GATE.desc;
+    actionBtn.href = IG_GATE.actionUrl;
+    actionBtn.className = IG_GATE.actionClass;
+    actionBtn.textContent = IG_GATE.actionLabel;
+    actionBtn.classList.toggle("is-clicked", Boolean(gateCountdownState.timer || gateCountdownState.ready));
 
-    if (gs.ready) {
+    if (gateCountdownState.ready) {
       unlockBtn.disabled = false;
-      unlockBtn.textContent = gate.unlockLabel;
+      unlockBtn.textContent = IG_GATE.unlockLabel;
       unlockBtn.classList.add("is-ready");
-      statusEl.textContent = "Ready! Tap Unlock to reveal all settings.";
-    } else if (gs.timer) {
+      statusEl.textContent = "Ready! Tap Unlock to reveal Master & Pro Sensi.";
+    } else if (gateCountdownState.timer) {
       unlockBtn.disabled = true;
       unlockBtn.classList.remove("is-ready");
-      unlockBtn.textContent = `Checking... ${gs.left}s`;
-      statusEl.textContent = `Verifying ${tierKey === "master" ? "subscription" : "follow"}... ${gs.left}s`;
+      unlockBtn.textContent = `Checking... ${gateCountdownState.left}s`;
+      statusEl.textContent = `Verifying Instagram follow... ${gateCountdownState.left}s`;
     } else {
       unlockBtn.disabled = true;
       unlockBtn.classList.remove("is-ready");
-      unlockBtn.textContent = "2. Unlock Sensi";
+      unlockBtn.textContent = "2. Unlock All Sensi";
       statusEl.textContent = "Tap step 1 above to start unlock";
     }
   }
@@ -357,7 +340,7 @@
     el.comboMatrix.innerHTML = keys.map((key) => {
       const c = all[key];
       const unlocked = isTierUnlocked(key);
-      const lockLabel = key === "master" ? "🔒 Subscribe on YT to Unlock" : "🔒 Follow on Insta to Unlock";
+      const lockLabel = "🔒 Follow on Insta to Unlock";
       return `
         <div class="matrix-card is-${key} ${unlocked ? "" : "is-vip-locked"}" data-lock-msg="${escapeHtml(lockLabel)}">
           <div class="matrix-head">
@@ -380,7 +363,7 @@
             <span>${escapeHtml(c.weapons.slice(0, 3).join(", "))}</span>
           </div>
           <div class="matrix-actions">
-            <button type="button" class="btn ${unlocked ? "btn-ghost" : "btn-primary"} btn-sm" data-focus-range="${key}">${unlocked ? "Load in Viewer" : (key === "master" ? "Unlock (Sub YT)" : "Unlock (Follow IG)")}</button>
+            <button type="button" class="btn ${unlocked ? "btn-ghost" : "btn-primary"} btn-sm" data-focus-range="${key}">${unlocked ? "Load in Viewer" : "Unlock (Follow IG)"}</button>
             <button type="button" class="btn btn-secondary btn-sm" data-copy-range="${key}">Copy</button>
           </div>
         </div>
@@ -448,7 +431,7 @@
       el.mlbDevice.textContent = `${phone.model} · ${active.shortLabel}`;
       el.mlbNums.textContent = activeUnlocked
         ? `GEN ${active.values.general} · DOT ${active.values.redDot} · Btn ${active.fireButton}`
-        : (active.key === "master" ? "Locked · Sub on YT to unlock" : "Locked · Follow IG to unlock");
+        : "Locked · Follow IG to unlock";
     }
 
     renderMatrix(phone, all);
@@ -507,7 +490,7 @@
         <tr>
           <td class="mono">${r.ram} GB</td>
           <td>${r.tier} (${r.hz} Hz)</td>
-          <td class="mono txt-master">${mOk ? `${all.master.values.general} / ${all.master.values.redDot}` : "🔒 Sub YT"}</td>
+          <td class="mono txt-master">${mOk ? `${all.master.values.general} / ${all.master.values.redDot}` : "🔒 Follow IG"}</td>
           <td class="mono txt-pro">${pOk ? `${all.pro.values.general} / ${all.pro.values.redDot}` : "🔒 Follow IG"}</td>
           <td>${all.meta.graphics.graphics} · ${all.meta.graphics.fps}</td>
         </tr>
@@ -1054,34 +1037,26 @@
     if (!actionBtn || !unlockBtn) return;
 
     actionBtn.addEventListener("click", () => {
-      const tier = state.activeRange;
-      const gate = VIP_GATES[tier];
-      const gs = gateCountdownState[tier];
-      if (!gate || !gs || gs.ready || gs.timer || isTierUnlocked(tier)) return;
+      if (gateCountdownState.ready || gateCountdownState.timer || isTierUnlocked()) return;
+      gateCountdownState.left = IG_GATE.waitSeconds;
+      syncVipOverlay();
 
-      gs.left = gate.waitSeconds;
-      syncVipOverlay(tier);
-
-      gs.timer = setInterval(() => {
-        gs.left -= 1;
-        if (gs.left <= 0) {
-          clearInterval(gs.timer);
-          gs.timer = null;
-          gs.ready = true;
+      gateCountdownState.timer = setInterval(() => {
+        gateCountdownState.left -= 1;
+        if (gateCountdownState.left <= 0) {
+          clearInterval(gateCountdownState.timer);
+          gateCountdownState.timer = null;
+          gateCountdownState.ready = true;
         }
-        if (state.activeRange === tier) {
-          syncVipOverlay(tier);
-        }
+        syncVipOverlay();
       }, 1000);
     });
 
     unlockBtn.addEventListener("click", () => {
-      const tier = state.activeRange;
-      const gs = gateCountdownState[tier];
-      if (!gs || !gs.ready) return;
-      setTierUnlocked(tier, true);
+      if (!gateCountdownState.ready) return;
+      setTierUnlocked(true);
       renderAll();
-      showToast(tier === "master" ? "👑 Master Sensi Unlocked!" : "⚡ Pro Sensi Unlocked!");
+      showToast("Unlocked! Master Sensi & Pro Sensi ready.");
     });
   }
 
