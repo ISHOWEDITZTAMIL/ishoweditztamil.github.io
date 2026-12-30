@@ -1,13 +1,13 @@
 // ishoweditz sensi Offline Service Worker (PWA)
 // Network-first for HTML/CSS/JS so updates always appear immediately; offline fallback to cache.
-const CACHE_NAME = "ishoweditz-sensi-v17";
+const CACHE_NAME = "ishoweditz-sensi-v18";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=17",
-  "./phones.js?v=17",
-  "./engine.js?v=17",
-  "./app.js?v=17",
+  "./styles.css?v=18",
+  "./phones.js?v=18",
+  "./engine.js?v=18",
+  "./app.js?v=18",
   "./insta-card.png?v=14",
   "./yt-card.png",
   "./favicon.svg",
