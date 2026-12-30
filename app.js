@@ -1099,12 +1099,85 @@
     });
   }
 
+  function initIntroSplash() {
+    const splash = document.getElementById("introSplash");
+    const video = document.getElementById("introVideo");
+    const skipBtn = document.getElementById("introSkipBtn");
+    const soundBtn = document.getElementById("introSoundBtn");
+    const replayBtn = document.getElementById("replayIntroBtn");
+    if (!splash || !video) return;
+
+    const INTRO_SEEN_KEY = "ishoweditz_intro_seen_v1";
+    let fallbackTimer = null;
+
+    function hideSplash() {
+      clearTimeout(fallbackTimer);
+      splash.classList.add("is-hidden");
+      try {
+        video.pause();
+        sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+      } catch { /* ignore */ }
+    }
+
+    function playSplash(forceUnmute = false) {
+      clearTimeout(fallbackTimer);
+      splash.classList.remove("is-hidden");
+      video.currentTime = 0;
+      if (forceUnmute) {
+        video.muted = false;
+        if (soundBtn) soundBtn.textContent = "🔊 Sound On";
+      } else {
+        video.muted = true;
+        if (soundBtn) soundBtn.textContent = "🔇 Sound Off";
+      }
+      const p = video.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          // If unmuted replay blocked, retry muted
+          video.muted = true;
+          if (soundBtn) soundBtn.textContent = "🔇 Sound Off";
+          video.play().catch(hideSplash);
+        });
+      }
+      // Safety fallback so a visitor is never stuck
+      fallbackTimer = setTimeout(hideSplash, 8500);
+    }
+
+    // Play once per browser session (so normal reloads/switches stay snappy)
+    let alreadySeen = false;
+    try {
+      alreadySeen = sessionStorage.getItem(INTRO_SEEN_KEY) === "1";
+    } catch { /* ignore */ }
+
+    if (alreadySeen) {
+      splash.classList.add("is-hidden");
+      video.pause();
+    } else {
+      playSplash(false);
+    }
+
+    video.addEventListener("ended", hideSplash);
+    video.addEventListener("error", hideSplash);
+    if (skipBtn) skipBtn.addEventListener("click", hideSplash);
+    if (soundBtn) {
+      soundBtn.addEventListener("click", () => {
+        video.muted = !video.muted;
+        soundBtn.textContent = video.muted ? "🔇 Sound Off" : "🔊 Sound On";
+        if (video.paused) video.play().catch(() => {});
+      });
+    }
+    if (replayBtn) {
+      replayBtn.addEventListener("click", () => playSplash(true));
+    }
+  }
+
   function init() {
     el.statPhoneCount.textContent = `${window.ALL_PHONES.length}+`;
     el.statBrandCount.textContent = `${Object.keys(window.BRAND_GROUPS).length}`;
     if (el.heroPhoneCount) el.heroPhoneCount.textContent = `${window.ALL_PHONES.length}`;
     if (el.heroBrandCount) el.heroBrandCount.textContent = `${Object.keys(window.BRAND_GROUPS).length}`;
 
+    initIntroSplash();
     loadFromUrlParams();
     if (!["master", "pro"].includes(state.activeRange)) state.activeRange = "master";
     populateBrands();
