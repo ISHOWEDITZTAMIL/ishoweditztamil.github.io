@@ -7,7 +7,7 @@
     key: SINGLE_UNLOCK_KEY,
     icon: "📸",
     title: "Follow to Unlock All Sensi",
-    desc: "Follow <strong>@ishoweditztamil</strong> on Instagram once to unlock <strong>BOTH Master Sensi &amp; Pro Sensi</strong> instantly!",
+    desc: "Follow <strong>@ishoweditztamil</strong> on Instagram once to unlock <strong>BOTH Pro Sensi &amp; Master Sensi</strong> instantly!",
     actionLabel: "1. Follow on Instagram",
     actionUrl: "https://www.instagram.com/ishoweditztamil/",
     actionClass: "btn btn-ig",
@@ -77,7 +77,7 @@
       unlockBtn.disabled = false;
       unlockBtn.textContent = IG_GATE.unlockLabel;
       unlockBtn.classList.add("is-ready");
-      statusEl.textContent = "Ready! Tap Unlock to reveal both Master & Pro Sensi.";
+      statusEl.textContent = "Ready! Tap Unlock to reveal both Pro & Master Sensi.";
     } else if (gateCountdownState.timer) {
       unlockBtn.disabled = true;
       unlockBtn.classList.remove("is-ready");
@@ -170,8 +170,8 @@
 
     const statusSteps = [
       { at: 20, check: 0, text: `Analyzing ${state.ram} GB RAM & ${window.formatStorage(state.storage)} storage...` },
-      { at: 50, check: 1, text: "Building 👑 Master Sensi (One-Tap Drag)..." },
-      { at: 78, check: 2, text: "Calibrating ⚡ Pro Sensi (Zero-Overshoot)..." },
+      { at: 50, check: 1, text: "Calibrating ⚡ Pro Sensi (Zero-Overshoot)..." },
+      { at: 78, check: 2, text: "Building 👑 Master Sensi (One-Tap Drag)..." },
       { at: 100, check: 3, text: "Both sensi versions ready!" }
     ];
 
@@ -195,7 +195,7 @@
         setTimeout(() => {
           if (isTierUnlocked()) {
             goToStep("results", true);
-            showToast("Master Sensi & Pro Sensi ready!");
+            showToast("Pro Sensi & Master Sensi ready!");
           } else {
             goToStep("lock", true);
           }
@@ -222,7 +222,7 @@
     storage: 256,
     playstyle: "headshot",
     fingers: 2,
-    activeRange: "master", // 'master' | 'pro'
+    activeRange: "pro",    // 'pro' | 'master'
     step: "select",        // 'select' | 'generating' | 'lock' | 'results'
     tuneOffset: 0
   };
@@ -436,7 +436,7 @@
   }
 
   function renderMatrix(phone, all) {
-    const keys = ["master", "pro"];
+    const keys = ["pro", "master"];
     el.comboMatrix.innerHTML = keys.map((key) => {
       const c = all[key];
       const unlocked = isTierUnlocked(key);
@@ -485,7 +485,7 @@
       tuneOffset: state.tuneOffset
     });
 
-    const active = all[state.activeRange] || all.master;
+    const active = all[state.activeRange] || all.pro;
     const storageStr = window.formatStorage(state.storage);
     const activeUnlocked = isTierUnlocked(active.key);
 
@@ -560,8 +560,8 @@
         <tr>
           <td class="mono">${r.ram} GB</td>
           <td>${r.tier} (${r.hz} Hz)</td>
-          <td class="mono txt-master">${mOk ? `${all.master.values.general} / ${all.master.values.redDot}` : "🔒 Follow IG"}</td>
           <td class="mono txt-pro">${pOk ? `${all.pro.values.general} / ${all.pro.values.redDot}` : "🔒 Follow IG"}</td>
+          <td class="mono txt-master">${mOk ? `${all.master.values.general} / ${all.master.values.redDot}` : "🔒 Follow IG"}</td>
           <td>${all.meta.graphics.graphics} · ${all.meta.graphics.fps}</td>
         </tr>
       `;
@@ -872,7 +872,7 @@
     el.copyActiveBtn.addEventListener("click", copyActiveHandler);
     el.copyAllBtn.addEventListener("click", copyActiveHandler);
     el.copyMatrixBtn.addEventListener("click", () => {
-      const unlockedKeys = ["master", "pro"].filter(isTierUnlocked);
+      const unlockedKeys = ["pro", "master"].filter(isTierUnlocked);
       if (!unlockedKeys.length) {
         requireTierUnlock("pro");
         return;
@@ -1114,7 +1114,7 @@
       setTierUnlocked(true);
       renderAll();
       goToStep("results", true);
-      showToast("Unlocked! Master Sensi & Pro Sensi ready.");
+      showToast("Unlocked! Pro Sensi & Master Sensi ready.");
     });
   }
 
@@ -1198,7 +1198,7 @@
 
     initIntroSplash();
     loadFromUrlParams();
-    if (!["master", "pro"].includes(state.activeRange)) state.activeRange = "master";
+    if (!["pro", "master"].includes(state.activeRange)) state.activeRange = "pro";
     populateBrands();
     populateModels(state.brand);
     syncModeUI();
