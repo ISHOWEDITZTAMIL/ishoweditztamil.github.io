@@ -5,19 +5,6 @@
   const PRO_UNLOCK_KEY = "ishoweditz_pro_unlocked_v1";
 
   const VIP_GATES = {
-    master: {
-      key: MASTER_UNLOCK_KEY,
-      icon: "👑",
-      title: "Unlock Master Sensi",
-      desc: "Subscribe to <strong>@ishoweditztamil</strong> on YouTube to unlock our tournament-grade Master Sensi preset!",
-      actionLabel: "1. Subscribe on YouTube",
-      actionUrl: "https://www.youtube.com/@ishoweditztamil?sub_confirmation=1",
-      actionClass: "btn btn-yt-link",
-      unlockLabel: "✓ Unlock Master Sensi",
-      waitSeconds: 6,
-      shortTag: "🔒 SUB",
-      toastMsg: "Subscribe on YouTube to unlock Master Sensi!"
-    },
     pro: {
       key: PRO_UNLOCK_KEY,
       icon: "⚡",
@@ -61,9 +48,8 @@
     const mTag = document.getElementById("masterLockTag");
     const pTag = document.getElementById("proLockTag");
     if (mTag) {
-      const ok = isTierUnlocked("master");
-      mTag.textContent = ok ? "✓ UNLOCKED" : "🔒 SUB";
-      mTag.classList.toggle("is-unlocked", ok);
+      mTag.textContent = "FREE";
+      mTag.classList.add("is-unlocked");
     }
     if (pTag) {
       const ok = isTierUnlocked("pro");
@@ -835,7 +821,7 @@
     el.copyMatrixBtn.addEventListener("click", () => {
       const unlockedKeys = ["master", "pro"].filter(isTierUnlocked);
       if (!unlockedKeys.length) {
-        requireTierUnlock("master");
+        requireTierUnlock("pro");
         return;
       }
       const phone = getActivePhone();
