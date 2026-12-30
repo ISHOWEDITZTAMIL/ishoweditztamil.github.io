@@ -224,8 +224,7 @@
     fingers: 2,
     activeRange: "master", // 'master' | 'pro'
     step: "select",        // 'select' | 'generating' | 'lock' | 'results'
-    tuneOffset: 0,
-    directoryBrand: "All"
+    tuneOffset: 0
   };
 
   // DOM Elements
@@ -279,9 +278,6 @@
     saveProfileBtn: document.getElementById("saveProfileBtn"),
     shareLinkBtn: document.getElementById("shareLinkBtn"),
     comboMatrix: document.getElementById("comboMatrix"),
-    popularChips: document.getElementById("popularChips"),
-    brandFilterPills: document.getElementById("brandFilterPills"),
-    directoryGrid: document.getElementById("directoryGrid"),
     ramTableBody: document.getElementById("ramTableBody"),
     savedList: document.getElementById("savedList"),
     clearSavedBtn: document.getElementById("clearSavedBtn"),
@@ -540,36 +536,6 @@
 
     renderMatrix(phone, all);
     renderRamTable();
-  }
-
-  function renderPopularPhones() {
-    const cards = window.POPULAR_PHONE_IDS
-      .map((id) => window.ALL_PHONES.find((p) => p.id === id))
-      .filter(Boolean);
-    el.popularChips.innerHTML = cards.map((p) => `
-      <button type="button" class="pop-card" data-select-phone="${escapeHtml(p.id)}">
-        <strong>${escapeHtml(p.fullName)}</strong>
-        <small>${p.rams.join("/")} GB · ${p.storages.map(window.formatStorage).slice(0, 2).join("/")} · ${p.hz} Hz</small>
-      </button>
-    `).join("");
-  }
-
-  function renderDirectory() {
-    const brands = ["All", ...Object.keys(window.BRAND_GROUPS)];
-    el.brandFilterPills.innerHTML = brands.map((b) => `
-      <button type="button" class="brand-pill ${state.directoryBrand === b ? "active" : ""}" data-dir-brand="${escapeHtml(b)}">${escapeHtml(b)}</button>
-    `).join("");
-
-    const list = state.directoryBrand === "All"
-      ? window.ALL_PHONES
-      : window.ALL_PHONES.filter((p) => p.brand === state.directoryBrand);
-
-    el.directoryGrid.innerHTML = list.map((p) => `
-      <button type="button" class="dir-item" data-select-phone="${escapeHtml(p.id)}">
-        <strong>${escapeHtml(p.fullName)}</strong>
-        <small>${p.rams[0]}–${p.rams[p.rams.length - 1]} GB · ${p.hz} Hz</small>
-      </button>
-    `).join("");
   }
 
   function renderRamTable() {
@@ -954,16 +920,6 @@
       copyText(buildShareUrl(), "Shareable setup link copied!");
     });
 
-    // Popular & Directory selection
-    document.addEventListener("click", (e) => {
-      const phoneBtn = e.target.closest("[data-select-phone]");
-      if (phoneBtn) {
-        selectPhone(phoneBtn.dataset.selectPhone, true);
-        goToStep("select", true);
-        showToast(`Selected ${getActivePhone().fullName} — tap Generate!`);
-      }
-    });
-
     // Wizard navigation buttons
     const genBtn = document.getElementById("generateSensiBtn");
     if (genBtn) genBtn.addEventListener("click", startGenerateFlow);
@@ -973,13 +929,6 @@
     if (changeMobileBtn) changeMobileBtn.addEventListener("click", () => goToStep("select", true));
     const regenBtn = document.getElementById("regenSensiBtn");
     if (regenBtn) regenBtn.addEventListener("click", startGenerateFlow);
-
-    el.brandFilterPills.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-dir-brand]");
-      if (!btn) return;
-      state.directoryBrand = btn.dataset.dirBrand;
-      renderDirectory();
-    });
 
     // Saved list actions
     el.savedList.addEventListener("click", (e) => {
@@ -1122,7 +1071,7 @@
         });
       });
 
-      const sectionIds = ["generator", "combos", "phones", "ram-table", "saved"];
+      const sectionIds = ["generator", "combos", "ram-table", "saved"];
       const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
       if ("IntersectionObserver" in window && sections.length) {
         const obs = new IntersectionObserver(
@@ -1260,8 +1209,6 @@
 
     bindEvents();
     initVipGates();
-    renderPopularPhones();
-    renderDirectory();
     renderSaved();
     renderAll();
     goToStep("select", false);
