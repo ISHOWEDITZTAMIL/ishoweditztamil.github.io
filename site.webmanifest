@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "ishoweditz sensi — FF Sensitivity App",
+  "name": "ishoweditz sensi — Master & Pro FF Sensi",
   "short_name": "ishoweditz sensi",
-  "description": "Free Fire & Free Fire MAX sensitivity app for 1,000+ mobiles with RAM, storage, and Short/Mid/Long range combos.",
+  "description": "Free Fire & Free Fire MAX Master Sensi & Pro Sensi app for 1,008 mobiles across 23 brands.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -32,24 +32,17 @@
   ],
   "shortcuts": [
     {
-      "name": "Short Range Combo",
-      "short_name": "Short Range",
-      "description": "Shotgun & SMG close combat sensi",
-      "url": "./?range=short#generator",
+      "name": "Master Sensi",
+      "short_name": "Master",
+      "description": "Unlock Master Sensi (YouTube Sub)",
+      "url": "./?range=master#generator",
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Mid Range Combo",
-      "short_name": "Mid Range",
-      "description": "AR & Flex versatile sensi",
-      "url": "./?range=mid#generator",
-      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Long Range Combo",
-      "short_name": "Long Range",
-      "description": "Sniper & DMR precision sensi",
-      "url": "./?range=long#generator",
+      "name": "Pro Sensi",
+      "short_name": "Pro",
+      "description": "Unlock Pro Sensi (Instagram Follow)",
+      "url": "./?range=pro#generator",
       "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
     }
   ]
