@@ -2869,7 +2869,7 @@ select option {
     bottom: 0;
     z-index: 60;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     padding: 0.38rem 0.32rem calc(0.38rem + env(safe-area-inset-bottom, 0px));
     background: rgba(10, 4, 5, 0.96);
     backdrop-filter: blur(22px);
