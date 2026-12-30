@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&family=Russo+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=19">
+  <link rel="stylesheet" href="./styles.css?v=20">
 </head>
 <body>
   <!-- Full-Screen Intro Video Splash (Intro 1 — Crosshair Lock-On) -->
@@ -115,15 +115,38 @@
       </div>
     </section>
 
-    <!-- Main Interactive Generator -->
+    <!-- Main Interactive 4-Step Generator -->
     <section id="generator" class="container generator-section">
-      <div class="generator-grid">
-        <!-- Left Panel: Device & Config Builder -->
-        <div class="panel config-panel">
+      <!-- Wizard Step Progress Bar -->
+      <div class="wizard-stepper" aria-label="Generator steps">
+        <div class="wstep is-active" data-step-ind="select">
+          <span class="wstep-num">1</span>
+          <span class="wstep-label">Phone</span>
+        </div>
+        <div class="wstep-line" data-step-line="1"></div>
+        <div class="wstep" data-step-ind="generating">
+          <span class="wstep-num">2</span>
+          <span class="wstep-label">Generate</span>
+        </div>
+        <div class="wstep-line" data-step-line="2"></div>
+        <div class="wstep" data-step-ind="lock">
+          <span class="wstep-num">3</span>
+          <span class="wstep-label">Unlock</span>
+        </div>
+        <div class="wstep-line" data-step-line="3"></div>
+        <div class="wstep" data-step-ind="results">
+          <span class="wstep-num">4</span>
+          <span class="wstep-label">Sensi</span>
+        </div>
+      </div>
+
+      <div class="wizard-stage">
+        <!-- STEP 1: Select Mobile & Specs -->
+        <div id="stepSelect" class="panel config-panel wizard-panel">
           <div class="panel-header">
             <div>
               <h2>1. Select Your Mobile &amp; Specs</h2>
-              <p class="muted">Pick any phone model or switch to Custom Mode for unlisted devices.</p>
+              <p class="muted">Pick any phone model or switch to Custom Mode, then tap Generate.</p>
             </div>
             <button type="button" id="toggleCustomBtn" class="btn btn-ghost btn-sm">
               + Custom Mobile
@@ -253,24 +276,112 @@
           <!-- Selected Device Specs Strip -->
           <div id="deviceSpecStrip" class="spec-strip"></div>
 
-          <!-- Quick Action Buttons -->
-          <div class="panel-actions">
-            <button type="button" id="copyAllBtn" class="btn btn-primary">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              Copy Active Sensi
+          <!-- Primary Generate CTA -->
+          <div class="generate-cta-wrap">
+            <button type="button" id="generateSensiBtn" class="btn btn-primary btn-generate">
+              <span class="gen-bolt" aria-hidden="true">⚡</span>
+              <span>Generate Master &amp; Pro Sensi</span>
             </button>
-            <button type="button" id="saveProfileBtn" class="btn btn-secondary">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-              Save Profile
-            </button>
-            <button type="button" id="shareLinkBtn" class="btn btn-ghost">
-              Share Link
-            </button>
+            <p class="gen-cta-sub">Generates <strong>2 versions</strong>: 👑 Master Sensi &amp; ⚡ Pro Sensi tuned for your phone</p>
           </div>
         </div>
 
-        <!-- Right Panel: Active Range Sensitivity Output -->
-        <div class="panel output-panel">
+        <!-- STEP 2: Futuristic Generating Animation -->
+        <div id="stepGenerating" class="panel wizard-panel gen-anim-panel" hidden>
+          <div class="gen-radar" aria-hidden="true">
+            <span class="radar-ring ring-1"></span>
+            <span class="radar-ring ring-2"></span>
+            <span class="radar-ring ring-3"></span>
+            <span class="radar-sweep"></span>
+            <div class="radar-core">
+              <svg viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="2.2"/>
+                <circle cx="16" cy="16" r="2.6" fill="#ffffff"/>
+                <path d="M16 2v6M16 24v6M2 16h6M24 16h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <span class="gen-kicker">CALIBRATING ENGINE</span>
+          <h2 id="genDeviceTitle">Scanning Device...</h2>
+          <p id="genDeviceMeta" class="muted">Preparing Master &amp; Pro sensitivity profiles</p>
+
+          <div class="gen-progress-wrap">
+            <div class="gen-progress-head">
+              <span id="genStatusText">Reading display refresh rate...</span>
+              <strong id="genPercent">0%</strong>
+            </div>
+            <div class="gen-progress-track">
+              <div id="genProgressFill" class="gen-progress-fill"></div>
+            </div>
+          </div>
+
+          <ul class="gen-checklist" id="genChecklist">
+            <li data-check="0"><span class="chk-dot"></span>Scanning display Hz &amp; touch response</li>
+            <li data-check="1"><span class="chk-dot"></span>Analyzing RAM &amp; storage frame pacing</li>
+            <li data-check="2"><span class="chk-dot"></span>Building 👑 Master Sensi (One-Tap Drag)</li>
+            <li data-check="3"><span class="chk-dot"></span>Calibrating ⚡ Pro Sensi (Zero-Overshoot)</li>
+          </ul>
+        </div>
+
+        <!-- STEP 3: Follow to Unlock Screen -->
+        <div id="stepLock" class="panel wizard-panel lock-screen-panel" hidden>
+          <div class="lock-ready-pill">✓ 2 Sensi Versions Generated &amp; Ready</div>
+          <h2 id="lockDeviceName">Galaxy S24 Ultra</h2>
+          <p id="lockDeviceMeta" class="muted">12 GB RAM · 256 GB · 120 Hz · Free Fire</p>
+
+          <div class="lock-preview-pair">
+            <div class="lock-preview-card is-master">
+              <div class="lp-top">
+                <span>👑 Master Sensi</span>
+                <em class="lp-lock">🔒</em>
+              </div>
+              <div class="lp-nums">
+                <div><small>GEN</small><strong>•••</strong></div>
+                <div><small>DOT</small><strong>•••</strong></div>
+                <div><small>DPI</small><strong>•••</strong></div>
+              </div>
+            </div>
+            <div class="lock-preview-card is-pro">
+              <div class="lp-top">
+                <span>⚡ Pro Sensi</span>
+                <em class="lp-lock">🔒</em>
+              </div>
+              <div class="lp-nums">
+                <div><small>GEN</small><strong>•••</strong></div>
+                <div><small>DOT</small><strong>•••</strong></div>
+                <div><small>DPI</small><strong>•••</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vip-gate-card lock-screen-card">
+            <div id="vipGateIcon" class="vip-gate-icon">📸</div>
+            <h4 id="vipGateTitle">Follow to Unlock Both Sensi</h4>
+            <p id="vipGateDesc">Follow <strong>@ishoweditztamil</strong> on Instagram once to reveal <strong>BOTH Master Sensi &amp; Pro Sensi</strong> instantly!</p>
+            <div class="vip-gate-actions">
+              <a id="vipGateActionBtn" href="https://www.instagram.com/ishoweditztamil/" target="_blank" rel="noopener noreferrer" class="btn btn-ig">
+                1. Follow on Instagram
+              </a>
+              <button type="button" id="vipGateUnlockBtn" class="btn btn-primary" disabled>
+                2. Unlock Both Sensi
+              </button>
+            </div>
+            <small id="vipGateStatus" class="vip-gate-status">Tap step 1 above to start unlock</small>
+          </div>
+
+          <button type="button" id="lockBackBtn" class="btn btn-ghost btn-sm lock-back-btn">
+            ← Change Mobile
+          </button>
+        </div>
+
+        <!-- STEP 4: Both Sensitivity Versions Revealed -->
+        <div id="stepResults" class="panel output-panel wizard-panel" hidden>
+          <div class="results-nav-row">
+            <button type="button" id="changeMobileBtn" class="btn btn-ghost btn-sm">← Change Mobile</button>
+            <button type="button" id="regenSensiBtn" class="btn btn-secondary btn-sm">↻ Re-Generate</button>
+          </div>
+
           <div class="output-top">
             <div>
               <div class="output-device" id="outputDeviceName">Samsung Galaxy S24 Ultra</div>
@@ -285,73 +396,53 @@
             </div>
           </div>
 
-          <!-- Exclusive Sensitivity Tier Tabs (Single Instagram Follow Unlock) -->
-          <div class="vip-tabs" role="tablist" aria-label="Exclusive Sensitivity Presets">
+          <!-- Two Sensi Version Tabs -->
+          <div class="vip-tabs" role="tablist" aria-label="Sensitivity Versions">
             <button type="button" class="range-tab vip-tab vip-master active" data-range="master" role="tab" aria-selected="true">
               <span class="vip-icon" aria-hidden="true">👑</span>
               <div>
-                <strong>Master Sensi <em id="masterLockTag" class="vip-lock-tag">🔒 IG</em></strong>
-                <small>Follow on Insta</small>
+                <strong>Master Sensi <em id="masterLockTag" class="vip-lock-tag is-unlocked">✓ UNLOCKED</em></strong>
+                <small>One-Tap Drag</small>
               </div>
             </button>
             <button type="button" class="range-tab vip-tab vip-pro" data-range="pro" role="tab" aria-selected="false">
               <span class="vip-icon" aria-hidden="true">⚡</span>
               <div>
-                <strong>Pro Sensi <em id="proLockTag" class="vip-lock-tag">🔒 IG</em></strong>
-                <small>Follow on Insta</small>
+                <strong>Pro Sensi <em id="proLockTag" class="vip-lock-tag is-unlocked">✓ UNLOCKED</em></strong>
+                <small>Zero-Overshoot</small>
               </div>
             </button>
           </div>
 
-          <!-- Active Combo Banner -->
+          <!-- Active Combo Card -->
           <div id="activeComboCard" class="combo-card">
             <div class="combo-card-head">
               <div>
-                <span id="comboBadge" class="combo-badge badge-master">YouTube Exclusive · Tournament Drag</span>
+                <span id="comboBadge" class="combo-badge badge-master">Master Version · Tournament Drag</span>
                 <h3 id="comboTitle">Master Sensi</h3>
               </div>
               <button type="button" id="copyActiveBtn" class="btn btn-sm btn-secondary">
-                Copy Combo
+                Copy Version
               </button>
             </div>
             <p id="comboSummary" class="combo-summary"></p>
 
-            <!-- 6 Official Sensitivity Sliders (with VIP lock overlay for Master / Pro) -->
-            <div class="vip-lock-wrap">
-              <div id="slidersGrid" class="sliders-grid"></div>
+            <!-- 6 Official Sensitivity Sliders -->
+            <div id="slidersGrid" class="sliders-grid"></div>
 
-              <!-- Companion Settings Row -->
-              <div class="companion-grid">
-                <div class="comp-box">
-                  <span class="comp-label">Fire Button Size</span>
-                  <strong id="compFireBtn">44%</strong>
-                </div>
-                <div class="comp-box">
-                  <span class="comp-label">Recommended DPI</span>
-                  <strong id="compDpi">660</strong>
-                </div>
-                <div class="comp-box">
-                  <span class="comp-label">Graphics / FPS</span>
-                  <strong id="compGraphics">Ultra · High</strong>
-                </div>
+            <!-- Companion Settings Row -->
+            <div class="companion-grid">
+              <div class="comp-box">
+                <span class="comp-label">Fire Button Size</span>
+                <strong id="compFireBtn">44%</strong>
               </div>
-
-              <!-- Single Instagram Follow Lock Gate Overlay (unlocks BOTH Master & Pro Sensi) -->
-              <div id="vipGateOverlay" class="vip-gate-overlay" role="dialog" aria-label="Unlock Exclusive Sensitivity" hidden>
-                <div class="vip-gate-card">
-                  <div id="vipGateIcon" class="vip-gate-icon">📸</div>
-                  <h4 id="vipGateTitle">Follow to Unlock All Sensi</h4>
-                  <p id="vipGateDesc">Follow <strong>@ishoweditztamil</strong> on Instagram once to unlock <strong>BOTH Master Sensi &amp; Pro Sensi</strong> instantly!</p>
-                  <div class="vip-gate-actions">
-                    <a id="vipGateActionBtn" href="https://www.instagram.com/ishoweditztamil/" target="_blank" rel="noopener noreferrer" class="btn btn-ig">
-                      1. Follow on Instagram
-                    </a>
-                    <button type="button" id="vipGateUnlockBtn" class="btn btn-primary" disabled>
-                      2. Unlock All Sensi
-                    </button>
-                  </div>
-                  <small id="vipGateStatus" class="vip-gate-status">Tap step 1 above to start unlock</small>
-                </div>
+              <div class="comp-box">
+                <span class="comp-label">Recommended DPI</span>
+                <strong id="compDpi">660</strong>
+              </div>
+              <div class="comp-box">
+                <span class="comp-label">Graphics / FPS</span>
+                <strong id="compGraphics">Ultra · High</strong>
               </div>
             </div>
 
@@ -375,6 +466,21 @@
                 <span class="storage-pill" id="storageTierPill">Fast UFS Headroom</span>
                 <span id="storageAdviceText"></span>
               </div>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="panel-actions results-actions">
+              <button type="button" id="copyAllBtn" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy Active Sensi
+              </button>
+              <button type="button" id="saveProfileBtn" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save Profile
+              </button>
+              <button type="button" id="shareLinkBtn" class="btn btn-ghost">
+                Share Link
+              </button>
             </div>
           </div>
         </div>
@@ -421,8 +527,8 @@
       </div>
     </section>
 
-    <!-- Master vs Pro Comparison Matrix -->
-    <section id="combos" class="container section-block">
+    <!-- Master vs Pro Comparison Matrix (shown after Step 4 Sensi reveal) -->
+    <section id="combos" class="container section-block" hidden>
       <div class="section-head">
         <div>
           <span class="section-kicker">VIP Comparison</span>
@@ -454,8 +560,8 @@
       </div>
     </section>
 
-    <!-- RAM & Storage Baseline Guide Table -->
-    <section id="ram-table" class="container section-block">
+    <!-- RAM & Storage Baseline Guide Table (shown after Step 4 Sensi reveal) -->
+    <section id="ram-table" class="container section-block" hidden>
       <div class="section-head">
         <div>
           <span class="section-kicker">Quick Reference</span>
@@ -532,13 +638,13 @@
     </div>
   </footer>
 
-  <!-- Mobile Sticky Live Preview Bar (appears on phones) -->
-  <div id="mobileLiveBar" class="mobile-live-bar" aria-live="polite">
+  <!-- Mobile Sticky Live Preview Bar (only on Step 4 Results) -->
+  <div id="mobileLiveBar" class="mobile-live-bar" aria-live="polite" hidden>
     <div class="mlb-info">
-      <strong id="mlbDevice">S24 Ultra · Short</strong>
-      <span id="mlbNums">GEN 200 · DOT 198 · Btn 47%</span>
+      <strong id="mlbDevice">S24 Ultra · Master</strong>
+      <span id="mlbNums">GEN 200 · DOT 198 · Btn 44%</span>
     </div>
-    <button type="button" id="mlbJumpBtn" class="mlb-btn">View Sensi ↓</button>
+    <button type="button" id="mlbJumpBtn" class="mlb-btn">Change Phone</button>
   </div>
 
   <!-- Mobile App Bottom Navigation Bar -->
@@ -569,8 +675,8 @@
   <!-- Toast notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./phones.js?v=19"></script>
-  <script src="./engine.js?v=19"></script>
-  <script src="./app.js?v=19"></script>
+  <script src="./phones.js?v=20"></script>
+  <script src="./engine.js?v=20"></script>
+  <script src="./app.js?v=20"></script>
 </body>
 </html>
