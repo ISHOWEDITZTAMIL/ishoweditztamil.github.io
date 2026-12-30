@@ -53,6 +53,32 @@
       deltas: { general: -13, redDot: -9, scope2x: -4, scope4x: 11, sniper: 14, freeLook: -8 },
       fireBtnDelta: 7, // slightly larger for crisp tap accuracy
       dpiDelta: -40
+    },
+    master: {
+      id: "master",
+      label: "Master Sensi",
+      shortLabel: "Master",
+      tag: "YouTube Exclusive · Tournament Drag",
+      summary: "Aggressive high-ceiling Master sensitivity tuned for lightning one-tap headshots, fast gloo walls, and instant 360° flicks.",
+      weapons: ["M1887", "Desert Eagle", "MP40", "Woodpecker", "AC80"],
+      technique: "Master J-drag: lock crosshair slightly left/right of the chest, whip down 10%, then snap upward rapidly into the head.",
+      hudTip: "Pair with a tight 39–44% fire button placed low-right, disable shadows, and warm up 5 min in Training Ground.",
+      deltas: { general: 20, redDot: 19, scope2x: 14, scope4x: 9, sniper: 7, freeLook: 18 },
+      fireBtnDelta: -7,
+      dpiDelta: 90
+    },
+    pro: {
+      id: "pro",
+      label: "Pro Sensi",
+      shortLabel: "Pro",
+      tag: "Instagram Exclusive · Zero-Overshoot Esports",
+      summary: "Balanced esports Pro configuration crafted for laser head-locks across close, mid, and long fights with zero wobble.",
+      weapons: ["UMP", "MP40", "SCAR", "Groza", "M82B", "AWM"],
+      technique: "Controlled vertical ramp: steady 45° drag matching enemy strafe speed so bullets glue cleanly at head level.",
+      hudTip: "Use a comfortable 44–49% fire button and keep consistent finger grip / dry screen powder for repeatable aim.",
+      deltas: { general: 11, redDot: 13, scope2x: 12, scope4x: 11, sniper: 12, freeLook: 10 },
+      fireBtnDelta: -3,
+      dpiDelta: 50
     }
   };
 
@@ -231,6 +257,8 @@
       short: calculateRangeProfile(params, "short"),
       mid: calculateRangeProfile(params, "mid"),
       long: calculateRangeProfile(params, "long"),
+      master: calculateRangeProfile(params, "master"),
+      pro: calculateRangeProfile(params, "pro"),
       meta: {
         storageMeta: getStorageMeta(params.storage, params.ram),
         graphics: getGraphicsPreset(params.phone.tier, params.ram, params.storage, params.phone.hz),
