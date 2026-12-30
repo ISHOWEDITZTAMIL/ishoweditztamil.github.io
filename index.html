@@ -34,9 +34,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&family=Russo+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=16">
+  <link rel="stylesheet" href="./styles.css?v=17">
 </head>
 <body>
+  <!-- Full-Screen Intro Video Splash (Intro 1 — Crosshair Lock-On) -->
+  <div id="introSplash" class="intro-splash" role="dialog" aria-label="ishoweditz sensi Intro">
+    <video id="introVideo" class="intro-video" src="./intro.mp4" autoplay muted playsinline preload="auto"></video>
+    <div class="intro-controls">
+      <button type="button" id="introSoundBtn" class="intro-btn" aria-label="Toggle intro sound">🔇 Sound Off</button>
+      <button type="button" id="introSkipBtn" class="intro-btn intro-skip" aria-label="Skip intro">Skip Intro →</button>
+    </div>
+  </div>
+
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
@@ -431,7 +440,7 @@
         <div>
           <span class="section-kicker">Universal Directory</span>
           <h2>Popular Mobiles &amp; Browse All Brands</h2>
-          <p class="muted">Click any phone to immediately load its RAM, storage, and all 3 range sensitivity combos.</p>
+          <p class="muted">Click any phone to immediately load its RAM, storage, and its Master &amp; Pro sensitivity.</p>
         </div>
       </div>
 
@@ -518,7 +527,7 @@
         <p class="muted">ishoweditz sensi — independent sensitivity reference calculator for Free Fire &amp; Free Fire MAX. Pure browser math—no logins, no APKs, no game file modifications.</p>
       </div>
       <div class="footer-note muted">
-        Developed by <a href="https://www.instagram.com/ishoweditztamil/" target="_blank" rel="noopener noreferrer" class="footer-link">ISHOWEDITZTAMIL</a>
+        Developed by <a href="https://www.instagram.com/ishoweditztamil/" target="_blank" rel="noopener noreferrer" class="footer-link">ISHOWEDITZTAMIL</a> · <button type="button" id="replayIntroBtn" class="replay-intro-link">▶ Replay Intro</button>
       </div>
     </div>
   </footer>
@@ -560,8 +569,8 @@
   <!-- Toast notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./phones.js?v=16"></script>
-  <script src="./engine.js?v=16"></script>
-  <script src="./app.js?v=16"></script>
+  <script src="./phones.js?v=17"></script>
+  <script src="./engine.js?v=17"></script>
+  <script src="./app.js?v=17"></script>
 </body>
 </html>
