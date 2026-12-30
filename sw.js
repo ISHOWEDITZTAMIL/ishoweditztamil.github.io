@@ -1,13 +1,13 @@
 // ishoweditz sensi Offline Service Worker (PWA)
 // Network-first for HTML/CSS/JS so updates always appear immediately; offline fallback to cache.
-const CACHE_NAME = "ishoweditz-sensi-v16";
+const CACHE_NAME = "ishoweditz-sensi-v17";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=16",
-  "./phones.js?v=16",
-  "./engine.js?v=16",
-  "./app.js?v=16",
+  "./styles.css?v=17",
+  "./phones.js?v=17",
+  "./engine.js?v=17",
+  "./app.js?v=17",
   "./insta-card.png?v=14",
   "./yt-card.png",
   "./favicon.svg",
@@ -37,6 +37,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
 
   if (url.origin !== self.location.origin) return;
+  // Let the browser stream range requests for MP4 directly without SW interference
+  if (url.pathname.endsWith(".mp4")) return;
 
   event.respondWith(
     fetch(req, { cache: "no-cache" })
